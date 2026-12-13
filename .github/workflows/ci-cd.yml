@@ -1,0 +1,53 @@
+name: CI-CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - run: pytest -v
+
+  build-and-push:
+    needs: test
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/task-tracker:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/task-tracker:${{ github.sha }}
+
+  deploy:
+    needs: build-and-push
+    runs-on: self-hosted     # runner, встановлений на вашому ноутбуці
+    env:
+      DOCKERHUB_USER: ${{ secrets.DOCKERHUB_USERNAME }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Розгортання стеку
+        run: |
+          docker compose pull api
+          docker compose up -d
+      - name: Перевірка працездатності
+        run: |
+          sleep 8
+          curl -fsS http://localhost:8000/health
+          curl -fsS http://localhost:8000/metrics | head -n 5

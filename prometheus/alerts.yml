@@ -1,0 +1,27 @@
+groups:
+  - name: task-tracker
+    rules:
+      - alert: ApiDown
+        expr: up{job="task-tracker-api"} == 0
+        for: 15s
+        labels: {severity: critical}
+        annotations:
+          summary: "API недоступний"
+
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(http_requests_total{status=~"5.."}[1m]))
+            / sum(rate(http_requests_total[1m])) > 0.05
+        for: 30s
+        labels: {severity: warning}
+        annotations:
+          summary: "Більше 5% запитів завершуються помилкою 5xx"
+
+      - alert: HighLatencyP95
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(http_request_duration_seconds_bucket[1m]))) > 0.5
+        for: 30s
+        labels: {severity: warning}
+        annotations:
+          summary: "p95 затримки перевищує 0.5 с"
