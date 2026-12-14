@@ -1,6 +1,6 @@
 services:
   api:
-    image: ${DOCKERHUB_USER:-local}/task-tracker:latest
+    image: ${DOCKERHUB_USER:-local}/task-tracker:${IMAGE_TAG:-latest}
     build: .
     ports: ["8000:8000"]
     restart: unless-stopped
