@@ -15,7 +15,8 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements-dev.txt
-      - run: pytest -v
+      - run: pip install -r requirements-dev.txt
+      - run: PYTHONPATH=. pytest -v
 
   build-and-push:
     needs: test
