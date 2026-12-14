@@ -13,7 +13,7 @@ def clean():
 
 
 def test_health():
-    assert client.get("/health").json() == {"status": "ok"}
+    assert client.get("/health").json() == {"status": "ok", "version": "1.1.0"}
 
 
 def test_create_and_list():
