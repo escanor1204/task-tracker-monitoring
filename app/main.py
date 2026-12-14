@@ -60,7 +60,7 @@ async def metrics_middleware(request: Request, call_next):
 
 @app.get("/health")
 def health():
-    return {"status": "ok"}
+    return {"status": "ok", "version": "1.1.0"}
 
 
 @app.get("/tasks")
